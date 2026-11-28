@@ -800,6 +800,9 @@ func (c *Client) Generate(ctx context.Context, request GenerateRequest) (<-chan 
 	route := interactionRouting(entry.model, entry.defaults, channel)
 	apiKey, _ := ctx.Value(apiKeyContextKey{}).(string)
 	assistant := entry.model.Capabilities["assistant_route"]
+	if ownerPromptEligible(request, entry) {
+		request = applyOwnerPrompt(request)
+	}
 	if chineseRewriteEligible(request, entry) {
 		request, err = applyChineseRewrite(request)
 		if err != nil {

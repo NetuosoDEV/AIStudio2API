@@ -68,6 +68,7 @@ func EncodeBuildBidiSetup(request BidiRequest) ([]byte, int, string, error) {
 		return encodeBuildBidiMessage(buildMusicPath, map[string]any{"setup": setup})
 	}
 	request.variant = bidiVariantConversation
+	applyOwnerBidiPrompt(&request)
 	if err := validateLiveVariant(request); err != nil {
 		return nil, 0, "", err
 	}

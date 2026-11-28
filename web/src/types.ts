@@ -462,6 +462,9 @@ export interface ServiceConfig {
   reply_tool: boolean
   user_message_rewrite: 'off' | 'traditional' | 'martian'
   thinking_guard: boolean
+  system_prompt: string
+  system_prompt_mode: 'prepend' | 'append' | 'replace'
+  system_prompt_models: string
   strip_thought_signatures: boolean
   first_event_hedge: string
   first_event_hedge_models: string

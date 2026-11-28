@@ -29,6 +29,20 @@ export const messages: Record<TranslationKey, string> = {
   'settings.continuationRewrite': '続き生成リクエストを書き換え',
   'settings.continuationRewriteHelp':
     'assistant メッセージで終わるリクエストを、ネイティブの続き生成に対応しないモデルでは続き生成リクエストに書き換えます。オフのときはそのまま送信し、上流が拒否した場合はそのエラーを返します',
+  'settings.systemPrompt': 'オーナーシステムプロンプト',
+  'settings.systemPromptHelp':
+    'すべてのモデルに適用するシステムプロンプト。OpenAI・Responses・Anthropic・Gemini・Live API 経由のすべてのリクエストのシステム指示に追加されます。空欄ならリクエストを変更しません',
+  'settings.systemPromptPlaceholder':
+    '例：あなたはこのサービスのアシスタントです。常に日本語で回答してください。',
+  'settings.systemPromptMode': '結合方法',
+  'settings.systemPromptModeHelp': 'オーナープロンプトとクライアントのシステム指示の結合方法',
+  'settings.systemPromptModePrepend': '前に追加',
+  'settings.systemPromptModeAppend': '後に追加',
+  'settings.systemPromptModeReplace': '置き換え',
+  'settings.systemPromptModels': '対象モデル',
+  'settings.systemPromptModelsHelp':
+    'カンマ区切りのモデル ID、* ワイルドカード可（例：gemini-3*）。空欄なら全モデル',
+  'settings.systemPromptModelsPlaceholder': '空欄 = 全モデル',
   'settings.continuationPrompt': '続き生成プロンプト',
   'settings.continuationPromptHelp':
     '書き換え時に末尾の assistant メッセージとともにシステム指示へ書き込みます。空の場合は末尾の assistant メッセージを user メッセージとして送信します',

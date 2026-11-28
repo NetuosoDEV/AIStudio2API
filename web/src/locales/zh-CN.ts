@@ -23,6 +23,19 @@ export const messages = {
   'settings.continuationRewrite': '改写续写请求',
   'settings.continuationRewriteHelp':
     '以 assistant 消息结尾的请求，在不支持原生续写的模型上改为续写请求；关闭时原样发送，上游拒绝时返回其错误',
+  'settings.systemPrompt': '所有者系统提示词',
+  'settings.systemPromptHelp':
+    '为全部模型设置的系统提示词：任何人经 OpenAI、Responses、Anthropic、Gemini 或 Live 接口请求时都会加入系统指令；留空时不改动请求',
+  'settings.systemPromptPlaceholder': '例如：你是本服务的助手，始终用中文回答。',
+  'settings.systemPromptMode': '合并方式',
+  'settings.systemPromptModeHelp': '所有者提示词与客户端自带系统指令的合并方式',
+  'settings.systemPromptModePrepend': '放在前面',
+  'settings.systemPromptModeAppend': '放在后面',
+  'settings.systemPromptModeReplace': '替换',
+  'settings.systemPromptModels': '适用模型',
+  'settings.systemPromptModelsHelp':
+    '逗号分隔的模型 ID，支持 * 通配（如 gemini-3*）；留空时适用全部模型',
+  'settings.systemPromptModelsPlaceholder': '留空 = 全部模型',
   'settings.continuationPrompt': '续写提示词',
   'settings.continuationPromptHelp':
     '改写时与末尾的 assistant 消息一起写入系统指令；留空时末尾的 assistant 消息改作 user 消息发送',

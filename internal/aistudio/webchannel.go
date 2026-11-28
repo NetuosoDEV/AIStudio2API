@@ -163,6 +163,7 @@ func (s *PooledService) OpenBidi(ctx context.Context, request BidiRequest) (*Bid
 			request.generationDefaults = entry.defaults
 			if request.Mode == BidiModeLive {
 				request.variant = bidiVariantFor(entry.model)
+				applyOwnerBidiPrompt(&request)
 			}
 			err = s.client.EnsureDisclaimerAcknowledged(ContextWithAccountLease(ctx, lease), request.AccountID, request.Mode)
 		}

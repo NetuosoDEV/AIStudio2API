@@ -28,6 +28,19 @@ export const messages: Record<TranslationKey, string> = {
   'settings.continuationRewrite': '改寫續寫請求',
   'settings.continuationRewriteHelp':
     '以 assistant 訊息結尾的請求，在不支援原生續寫的模型上改為續寫請求；關閉時原樣傳送，上游拒絕時回傳其錯誤',
+  'settings.systemPrompt': '擁有者系統提示詞',
+  'settings.systemPromptHelp':
+    '為全部模型設定的系統提示詞：任何人經 OpenAI、Responses、Anthropic、Gemini 或 Live 介面請求時都會加入系統指令；留空時不改動請求',
+  'settings.systemPromptPlaceholder': '例如：你是本服務的助手，始終用中文回答。',
+  'settings.systemPromptMode': '合併方式',
+  'settings.systemPromptModeHelp': '擁有者提示詞與用戶端自帶系統指令的合併方式',
+  'settings.systemPromptModePrepend': '放在前面',
+  'settings.systemPromptModeAppend': '放在後面',
+  'settings.systemPromptModeReplace': '取代',
+  'settings.systemPromptModels': '適用模型',
+  'settings.systemPromptModelsHelp':
+    '逗號分隔的模型 ID，支援 * 萬用字元（如 gemini-3*）；留空時適用全部模型',
+  'settings.systemPromptModelsPlaceholder': '留空 = 全部模型',
   'settings.continuationPrompt': '續寫提示詞',
   'settings.continuationPromptHelp':
     '改寫時與結尾的 assistant 訊息一起寫入系統指令；留空時結尾的 assistant 訊息改作 user 訊息傳送',

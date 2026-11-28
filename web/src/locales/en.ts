@@ -29,6 +29,21 @@ export const messages: Record<TranslationKey, string> = {
   'settings.continuationRewrite': 'Rewrite continuation requests',
   'settings.continuationRewriteHelp':
     'Requests ending with an assistant message are rewritten as continuation requests on models without native continuation; when off they are sent unchanged and an upstream rejection is returned as is',
+  'settings.systemPrompt': 'Owner system prompt',
+  'settings.systemPromptHelp':
+    'System prompt applied to every model: it is added to the system instruction of every request made through the OpenAI, Responses, Anthropic, Gemini or Live APIs; leave empty to leave requests unchanged',
+  'settings.systemPromptPlaceholder':
+    'e.g. You are the assistant of this service. Always answer in English.',
+  'settings.systemPromptMode': 'Merge mode',
+  'settings.systemPromptModeHelp':
+    'How the owner prompt is combined with the system instruction sent by the client',
+  'settings.systemPromptModePrepend': 'Before',
+  'settings.systemPromptModeAppend': 'After',
+  'settings.systemPromptModeReplace': 'Replace',
+  'settings.systemPromptModels': 'Applies to models',
+  'settings.systemPromptModelsHelp':
+    'Comma-separated model IDs, * wildcards allowed (e.g. gemini-3*); empty applies to all models',
+  'settings.systemPromptModelsPlaceholder': 'Empty = all models',
   'settings.continuationPrompt': 'Continuation prompt',
   'settings.continuationPromptHelp':
     'Written into the system instruction together with the trailing assistant message when rewriting; when empty, the trailing assistant message is sent as a user message',

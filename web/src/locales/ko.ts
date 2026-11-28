@@ -29,6 +29,20 @@ export const messages: Record<TranslationKey, string> = {
   'settings.continuationRewrite': '이어쓰기 요청 재작성',
   'settings.continuationRewriteHelp':
     'assistant 메시지로 끝나는 요청을 기본 이어쓰기를 지원하지 않는 모델에서는 이어쓰기 요청으로 바꿉니다. 끄면 그대로 보내고 업스트림이 거부하면 그 오류를 반환합니다',
+  'settings.systemPrompt': '소유자 시스템 프롬프트',
+  'settings.systemPromptHelp':
+    '모든 모델에 적용되는 시스템 프롬프트: OpenAI, Responses, Anthropic, Gemini, Live API를 통한 모든 요청의 시스템 지시에 추가됩니다. 비워 두면 요청을 변경하지 않습니다',
+  'settings.systemPromptPlaceholder':
+    '예: 당신은 이 서비스의 어시스턴트입니다. 항상 한국어로 답하세요.',
+  'settings.systemPromptMode': '병합 방식',
+  'settings.systemPromptModeHelp': '소유자 프롬프트와 클라이언트 시스템 지시의 병합 방식',
+  'settings.systemPromptModePrepend': '앞에 추가',
+  'settings.systemPromptModeAppend': '뒤에 추가',
+  'settings.systemPromptModeReplace': '대체',
+  'settings.systemPromptModels': '적용 모델',
+  'settings.systemPromptModelsHelp':
+    '쉼표로 구분한 모델 ID, * 와일드카드 지원(예: gemini-3*). 비우면 모든 모델',
+  'settings.systemPromptModelsPlaceholder': '비움 = 모든 모델',
   'settings.continuationPrompt': '이어쓰기 프롬프트',
   'settings.continuationPromptHelp':
     '재작성할 때 마지막 assistant 메시지와 함께 시스템 지침에 씁니다. 비우면 마지막 assistant 메시지를 user 메시지로 보냅니다',

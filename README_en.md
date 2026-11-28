@@ -657,6 +657,8 @@ cp .env.example .env
 
 Process environment variables override the same keys in `.env`, and those settings cannot be changed on the settings page. Saving settings in the console writes the WAA backend and the other values that differ from the defaults to `.env`. Settings with invalid values run with their defaults and are listed at the top of the console and in the log.
 
+`.env` files written by older versions or by hand work without changes: removed keys are ignored and new keys take their defaults. A UTF-8 BOM and `export ` prefixes are stripped, key names are case-insensitive, lines without an equals sign and values with an unterminated quote are skipped and listed in the console, and quoted values may span several lines. Booleans also accept `yes`/`no`/`on`/`off`, `INIT_TIMEOUT` and `REQUEST_TIMEOUT` accept bare seconds, `FIRST_EVENT_HEDGE`, `FIRST_EVENT_TIMEOUT` and `ACCOUNT_SWITCH_INTERVAL` accept `false`/`0` for `off`, and `ROUTING_STRATEGY` accepts spellings such as `fill_first` and `roundrobin`.
+
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `AISTUDIO_AUTH_STATES` | `auth` | Account file, directory, or comma-separated paths |
@@ -699,6 +701,9 @@ Process environment variables override the same keys in `.env`, and those settin
 | `CONTINUATION_REWRITE` | `true` | Rewrite requests ending with an assistant message as continuation requests on models without native continuation; when off, every model receives them unchanged and an upstream rejection is returned as is |
 | `CONTINUATION_PROMPT` | built-in English sentence | Prompt written into the system instruction together with the trailing assistant message when rewriting; when set empty, the trailing assistant message is sent as a user message |
 | `REPLY_TOOL` | `false` | For roleplay only: declare an internal `final` tool so the model delivers the complete reply at once to reduce mid-stream truncation while keeping thinking streamed live; applies on save |
+| `SYSTEM_PROMPT` | empty | Owner system prompt: merged into the system instruction of every request made through the OpenAI, Responses, Anthropic, Gemini or Live APIs (except speech, music, transcription and video generation); write multi-line text in double quotes with `\n`, or fill it in on the settings page; applies on save |
+| `SYSTEM_PROMPT_MODE` | `prepend` | How the owner system prompt is merged with the client's system instruction: `prepend` puts it first, `append` puts it last, `replace` replaces the client's system instruction |
+| `SYSTEM_PROMPT_MODELS` | empty | Comma-separated model IDs the owner system prompt applies to, `*` wildcards allowed (e.g. `gemini-3*`); empty applies to all models |
 | `THINKING_GUARD` | `false` | Roleplay thinking anti-block: guide internal reasoning to stay brief and abstract without repeating sensitive terms and cap thinking effort at low, reducing upstream filter truncation during reasoning; applies on save |
 | `USER_MESSAGE_REWRITE` | `off` | Rewrite Chinese text in user messages to Traditional Chinese or Martian Chinese before sending (leaving assistant history unchanged) and instruct the model to reply in Simplified Chinese by default; `off`, `traditional`, or `martian`; applies on save |
 | `FIRST_EVENT_HEDGE` | `off` | When a request has no first token for a while, send a backup request on an idle account; `off`, `auto`, or a wait in seconds |

@@ -657,6 +657,8 @@ cp .env.example .env
 
 进程环境变量覆盖 `.env` 中的同名项，这些项在设置页中不可修改；在管理页面保存设置时 `.env` 写入 WAA 后端与其余和默认值不同的项；取值无效的项按默认值运行，并在管理页面顶部与日志中列出。
 
+旧版本与手写的 `.env` 无需修改即可使用：已删除的键被忽略，新增的键取默认值；读取时去掉 UTF-8 BOM 与 `export ` 前缀，键名不区分大小写，缺少等号的行与引号未闭合的值跳过并在管理页面列出，引号值可以跨行书写；布尔值接受 `yes`/`no`/`on`/`off`，`INIT_TIMEOUT` 与 `REQUEST_TIMEOUT` 接受不带单位的秒数，`FIRST_EVENT_HEDGE`、`FIRST_EVENT_TIMEOUT` 与 `ACCOUNT_SWITCH_INTERVAL` 接受 `false`/`0` 表示 `off`，`ROUTING_STRATEGY` 接受 `fill_first`、`roundrobin` 等写法。
+
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
 | `AISTUDIO_AUTH_STATES` | `auth` | 账户文件、目录或多个逗号分隔路径 |
@@ -699,6 +701,9 @@ cp .env.example .env
 | `CONTINUATION_REWRITE` | `true` | 以 assistant 消息结尾的请求在不支持原生续写的模型上改写为续写请求；关闭时所有模型原样发送，上游拒绝时返回其错误 |
 | `CONTINUATION_PROMPT` | 内置英文续写句 | 改写时与末尾 assistant 消息一起写入系统指令的提示词；设为空时末尾 assistant 消息改作 user 消息发送 |
 | `REPLY_TOOL` | `false` | 仅限角色扮演场景：声明内部 `final` 工具让模型一次性交付完整正文以减轻流式截断，思考照常实时输出；保存后立即生效 |
+| `SYSTEM_PROMPT` | 空 | 所有者系统提示词：经 OpenAI、Responses、Anthropic、Gemini 或 Live 接口的每个请求都会把它合并进系统指令（语音、音乐、转录与视频生成除外）；多行内容用双引号与 `\n` 书写或在设置页填写；保存后立即生效 |
+| `SYSTEM_PROMPT_MODE` | `prepend` | 所有者系统提示词与客户端系统指令的合并方式：`prepend` 放在前面、`append` 放在后面、`replace` 替换客户端系统指令 |
+| `SYSTEM_PROMPT_MODELS` | 空 | 所有者系统提示词适用的模型 ID，逗号分隔，支持 `*` 通配（如 `gemini-3*`）；留空时适用全部模型 |
 | `THINKING_GUARD` | `false` | 角色扮演场景思考防拦截：引导模型在内部思考中保持简洁抽象、不复述敏感词，并将思考强度上限收敛到低档，降低思考阶段触发上游过滤截断的概率；保存后立即生效 |
 | `USER_MESSAGE_REWRITE` | `off` | 发送前将用户消息中的中文改写为繁体中文或火星文（不改模型历史回答），并在系统指令中要求模型默认以简体中文回复；取值 `off`、`traditional` 或 `martian`，保存后立即生效 |
 | `FIRST_EVENT_HEDGE` | `off` | 原请求迟迟没有首字时用空闲账户发起一个备用请求，取值 `off`、`auto` 或等待秒数 |

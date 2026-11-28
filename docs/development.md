@@ -239,6 +239,7 @@ WebSocket 入口沿用相同分层：`internal/api` 解码公开协议，`intern
 | 续写 | `internal/aistudio/turns.go` `normalizeTurns`、`internal/aistudio/generate.go` `Client.decodePlaygroundRounds` |
 | 自动压缩 | `internal/api/responses_compaction.go` `server.generateCompactionSummary`、`internal/api/anthropic_context.go` `server.applyAnthropicContextEdits` |
 | 工具约束与 MCP 白名单 | `internal/aistudio/tool_contract.go` `prepareToolRequest`、`internal/api/openai.go` `restrictMCPServer` |
+| 所有者系统提示词 | `internal/aistudio/owner_prompt.go` `applyOwnerPrompt`、`applyOwnerBidiPrompt`，设置经 `internal/app/lifecycle.go` `runtimeManager.Generate` 与 `runtimeManager.OpenBidi` 注入 |
 | 用户消息改写、思考防拦截与回复工具 | `internal/aistudio/chinese_rewrite.go` `applyChineseRewrite`、`internal/aistudio/thinking_guard.go` `applyThinkingGuard`、`internal/aistudio/reply_tool.go` `applyReplyTool` |
 | 历史回复与状态续接 | `internal/aistudio/model_turns.go` `modelTurnHistory.restore`、`internal/api/responses.go` `server.prepareResponses` |
 | 附件与媒体处理 | `internal/aistudio/upload.go` `PooledService.UploadInlineMediaToLease`、`internal/api/remote_media.go` `inlineRemoteMedia` |

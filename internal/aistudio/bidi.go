@@ -59,11 +59,13 @@ type BidiRequest struct {
 	Model string
 	Mode  BidiMode
 	// OutputModality 表示 Live 会话输出 audio 或 text
-	OutputModality           string
-	Translation              *BidiTranslationConfig
-	Transcription            *BidiTranscriptionConfig
-	Tools                    []FunctionDeclaration
-	SystemInstruction        string
+	OutputModality    string
+	Translation       *BidiTranslationConfig
+	Transcription     *BidiTranscriptionConfig
+	Tools             []FunctionDeclaration
+	SystemInstruction string
+	// OwnerSystemPrompt 是服务所有者配置、合并进 Live 对话会话系统指令的系统提示词
+	OwnerSystemPrompt        OwnerSystemPrompt
 	Voice                    string
 	MediaResolution          string
 	ThinkingLevel            string

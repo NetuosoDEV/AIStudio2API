@@ -77,6 +77,9 @@ var configKeys = [...]string{
 	"REPLY_TOOL",
 	"USER_MESSAGE_REWRITE",
 	"THINKING_GUARD",
+	"SYSTEM_PROMPT",
+	"SYSTEM_PROMPT_MODE",
+	"SYSTEM_PROMPT_MODELS",
 }
 
 // LogFileMB 是单个日志文件的轮转大小
@@ -133,6 +136,15 @@ const UserMessageRewriteMartian = "martian"
 // DefaultContinuationPrompt 是 CONTINUATION_PROMPT 未设置时改写末尾 assistant 轮所用的续写提示词
 const DefaultContinuationPrompt = "Continue the assistant response after the following prefix. Return only the continuation, without repeating the prefix."
 
+// SystemPromptPrepend 表示所有者系统提示词放在客户端系统指令之前
+const SystemPromptPrepend = "prepend"
+
+// SystemPromptAppend 表示所有者系统提示词放在客户端系统指令之后
+const SystemPromptAppend = "append"
+
+// SystemPromptReplace 表示所有者系统提示词替换客户端系统指令
+const SystemPromptReplace = "replace"
+
 // Config 保存服务的全局配置
 type Config struct {
 	AutoStart              bool
@@ -159,6 +171,12 @@ type Config struct {
 	ReplyTool              bool
 	UserMessageRewrite     string
 	ThinkingGuard          bool
+	// SystemPrompt 是所有者为全部模型设置的系统提示词，经任一 API 请求时都会加入系统指令
+	SystemPrompt string
+	// SystemPromptMode 是所有者系统提示词与客户端系统指令的合并方式：prepend、append 或 replace
+	SystemPromptMode string
+	// SystemPromptModels 是逗号分隔、可含 * 通配的模型 ID，留空表示全部模型
+	SystemPromptModels     string
 	AuthStates             string
 	ListenAddr             string
 	PreviewListenAddr      string
@@ -232,6 +250,7 @@ func Default() Config {
 		UpstreamChannels:       []string{"playground"},
 		WAABackend:             WAABackendSpiderMonkey,
 		MediaOutput:            MediaOutputInline,
+		SystemPromptMode:       SystemPromptPrepend,
 	}
 }
 
@@ -272,6 +291,9 @@ var configSetters = map[string]func(*Config, string) error{
 	"REPLY_TOOL":               boolSetter("REPLY_TOOL", func(c *Config) *bool { return &c.ReplyTool }),
 	"USER_MESSAGE_REWRITE":     textSetter(func(c *Config) *string { return &c.UserMessageRewrite }, lowerTrim),
 	"THINKING_GUARD":           boolSetter("THINKING_GUARD", func(c *Config) *bool { return &c.ThinkingGuard }),
+	"SYSTEM_PROMPT":            textSetter(func(c *Config) *string { return &c.SystemPrompt }, strings.TrimSpace),
+	"SYSTEM_PROMPT_MODE":       textSetter(func(c *Config) *string { return &c.SystemPromptMode }, lowerTrim),
+	"SYSTEM_PROMPT_MODELS":     textSetter(func(c *Config) *string { return &c.SystemPromptModels }, strings.TrimSpace),
 	"LOG_MAX_TOTAL_MB":         intSetter("LOG_MAX_TOTAL_MB", func(c *Config) *int { return &c.LogMaxTotalMB }),
 	"WARM_WORKER_LIMIT":        intSetter("WARM_WORKER_LIMIT", func(c *Config) *int { return &c.WarmWorkerLimit }),
 	"MAX_ACTIVE_WORKERS":       intSetter("MAX_ACTIVE_WORKERS", func(c *Config) *int { return &c.MaxActiveWorkers }),
@@ -502,6 +524,14 @@ var configChecks = []configCheck{
 			return fmt.Errorf("USER_MESSAGE_REWRITE 必须是 off、traditional 或 martian")
 		}
 	}},
+	{[]string{"SYSTEM_PROMPT_MODE"}, func(c Config) error {
+		switch c.SystemPromptMode {
+		case SystemPromptPrepend, SystemPromptAppend, SystemPromptReplace:
+			return nil
+		default:
+			return fmt.Errorf("SYSTEM_PROMPT_MODE 必须是 prepend、append 或 replace")
+		}
+	}},
 	{[]string{"MEDIA_BASE_URL"}, func(c Config) error {
 		if c.MediaBaseURL == "" {
 			return nil
@@ -522,7 +552,7 @@ var configChecks = []configCheck{
 
 // Load 从指定 env 文件和进程环境加载配置，取值无效的项改用默认值并记入 Invalid，没写的常驻预热账户数与启动并发取默认值且不超过活动 Worker 上限，两者都没有 WAA 后端时按账户状态目录确定后端并追加到文件
 func Load(path string) (Config, error) {
-	values, commented, err := readEnvFile(path)
+	values, commented, skipped, err := readEnvFileLenient(path)
 	if err != nil {
 		return Config{}, err
 	}
@@ -532,6 +562,7 @@ func Load(path string) (Config, error) {
 		}
 	}
 	cfg := Default()
+	cfg.Invalid = append(cfg.Invalid, skipped...)
 	for _, key := range configKeys {
 		if value, ok := os.LookupEnv(key); ok {
 			values[key] = value
@@ -540,6 +571,8 @@ func Load(path string) (Config, error) {
 	}
 	for _, key := range configKeys {
 		if value, ok := values[key]; ok {
+			value = adaptLegacyValue(key, value)
+			values[key] = value
 			if err := configSetters[key](&cfg, value); err != nil {
 				cfg.Invalid = append(cfg.Invalid, invalidValue(key, value, err))
 			}
@@ -624,6 +657,79 @@ func upgradeEnv(values map[string]string) bool {
 	return true
 }
 
+// legacyBoolValues 是旧版本或手写配置中常见的布尔写法
+var legacyBoolValues = map[string]string{
+	"yes": "true", "y": "true", "on": "true", "enable": "true", "enabled": "true",
+	"no": "false", "n": "false", "off": "false", "disable": "false", "disabled": "false", "none": "false", "": "false",
+}
+
+// boolKeys 是取值为布尔的配置键
+var boolKeys = []string{
+	"AUTO_START", "HIDE_DOCK_ICON", "REQUEST_BODY_LOG", "LOG_FILE", "ADMIN_AUTH_ENABLED", "BUILD_NATIVE_NONSTREAM",
+	"NONSTREAM_KEEPALIVE", "FAKE_STREAM", "SEARCH_MODEL_ALIASES", "DISCOVER_HIDDEN_MODELS", "GOOGLE_SEARCH",
+	"YOUTUBE_LINKS", "STRIP_THOUGHT_SIGNATURES", "CONTINUATION_REWRITE", "REPLY_TOOL", "THINKING_GUARD",
+}
+
+// offKeys 是用 off 表示关闭、其余取值为正整数秒的配置键
+var offKeys = []string{"FIRST_EVENT_HEDGE", "FIRST_EVENT_TIMEOUT", "ACCOUNT_SWITCH_INTERVAL"}
+
+// adaptLegacyValue 把旧版本或手写配置中当前版本不认的写法改为等价的当前写法，当前写法原样返回：
+// 布尔值接受 yes/no/on/off 等，时长接受不带单位的秒数，off 类开关接受 false/0/disabled，
+// 路由策略接受下划线与无分隔写法，系统提示词合并方式接受 before/after/override 等别名
+func adaptLegacyValue(key, value string) string {
+	trimmed := lowerTrim(value)
+	switch {
+	case slices.Contains(boolKeys, key):
+		if _, err := strconv.ParseBool(trimmed); err != nil {
+			if adapted, ok := legacyBoolValues[trimmed]; ok {
+				return adapted
+			}
+		}
+	case key == "INIT_TIMEOUT" || key == "REQUEST_TIMEOUT":
+		if _, err := time.ParseDuration(trimmed); err != nil {
+			if seconds, err := strconv.Atoi(trimmed); err == nil && seconds > 0 {
+				return strconv.Itoa(seconds) + "s"
+			}
+		}
+	case slices.Contains(offKeys, key):
+		switch trimmed {
+		case "false", "0", "no", "none", "disable", "disabled", "":
+			return "off"
+		}
+		trimmed = strings.TrimSuffix(trimmed, "s")
+		if _, err := strconv.Atoi(trimmed); err == nil {
+			return trimmed
+		}
+	case key == "MAX_QUOTA_SWITCHES":
+		switch trimmed {
+		case "", "unlimited", "none", "-1":
+			return "off"
+		}
+	case key == "ROUTING_STRATEGY":
+		switch strings.NewReplacer("_", "", "-", "", " ", "").Replace(trimmed) {
+		case "roundrobin", "rr":
+			return "round-robin"
+		case "fillfirst", "ff", "fill":
+			return "fill-first"
+		}
+	case key == "USER_MESSAGE_REWRITE":
+		switch trimmed {
+		case "", "false", "0", "no", "none", "disabled":
+			return UserMessageRewriteOff
+		}
+	case key == "SYSTEM_PROMPT_MODE":
+		switch trimmed {
+		case "", "before", "prefix", "first":
+			return SystemPromptPrepend
+		case "after", "suffix", "last":
+			return SystemPromptAppend
+		case "override", "overwrite", "force", "only":
+			return SystemPromptReplace
+		}
+	}
+	return value
+}
+
 // camoufoxOnlyAccounts 判断账户状态目录中已有账户而都没有 SpiderMonkey 的解释器缓存，即账户只在 Camoufox 后端下运行过
 func camoufoxOnlyAccounts(authStates string) bool {
 	found := false
@@ -676,6 +782,9 @@ func (c Config) envValues() map[string]string {
 		"REPLY_TOOL":               strconv.FormatBool(c.ReplyTool),
 		"USER_MESSAGE_REWRITE":     c.UserMessageRewrite,
 		"THINKING_GUARD":           strconv.FormatBool(c.ThinkingGuard),
+		"SYSTEM_PROMPT":            c.SystemPrompt,
+		"SYSTEM_PROMPT_MODE":       c.SystemPromptMode,
+		"SYSTEM_PROMPT_MODELS":     c.SystemPromptModels,
 		"AISTUDIO_AUTH_STATES":     c.AuthStates,
 		"LISTEN_ADDR":              c.ListenAddr,
 		"PREVIEW_LISTEN_ADDR":      c.PreviewListenAddr,
@@ -1015,22 +1124,55 @@ func ValidateProxy(value string) error {
 	return nil
 }
 
-// readEnvFile 读取 env 文件中的配置键，并返回文件是否含注释行
+// maxEnvLineBytes 是 env 文件单行的最大长度，长系统提示词也能写在一行中
+const maxEnvLineBytes = 16 << 20
+
+// readEnvFile 读取 env 文件中的配置键，并返回文件是否含注释行；旧版本或手写的文件按宽松规则读取：
+// 去掉 UTF-8 BOM 与 export 前缀，键名不区分大小写，跨行的引号值合并为一项，缺少等号或引号未闭合的行跳过
 func readEnvFile(path string) (map[string]string, bool, error) {
+	values, commented, _, err := readEnvFileLenient(path)
+	return values, commented, err
+}
+
+// readEnvFileLenient 同 readEnvFile，另返回被跳过的行，供加载时记入 Invalid
+func readEnvFileLenient(path string) (map[string]string, bool, []InvalidValue, error) {
 	values := make(map[string]string)
 	commented := false
+	var skipped []InvalidValue
 	file, err := os.Open(path)
 	if os.IsNotExist(err) {
-		return values, false, nil
+		return values, false, nil, nil
 	}
 	if err != nil {
-		return nil, false, fmt.Errorf("读取配置文件: %w", err)
+		return nil, false, nil, fmt.Errorf("读取配置文件: %w", err)
 	}
 	defer file.Close()
 
 	scanner := bufio.NewScanner(file)
-	for lineNumber := 1; scanner.Scan(); lineNumber++ {
-		line := strings.TrimSpace(scanner.Text())
+	scanner.Buffer(make([]byte, 0, 64*1024), maxEnvLineBytes)
+	lineNumber := 0
+	pushed, hasPushed := "", false
+	next := func() (string, bool) {
+		if hasPushed {
+			hasPushed = false
+			return pushed, true
+		}
+		if !scanner.Scan() {
+			return "", false
+		}
+		lineNumber++
+		line := scanner.Text()
+		if lineNumber == 1 {
+			line = strings.TrimPrefix(line, "\ufeff")
+		}
+		return line, true
+	}
+	for {
+		text, ok := next()
+		if !ok {
+			break
+		}
+		line := strings.TrimSpace(text)
 		if strings.HasPrefix(line, "#") {
 			commented = true
 			continue
@@ -1038,29 +1180,112 @@ func readEnvFile(path string) (map[string]string, bool, error) {
 		if line == "" {
 			continue
 		}
+		start := lineNumber
+		if rest, found := strings.CutPrefix(line, "export "); found {
+			line = strings.TrimSpace(rest)
+		}
 		key, raw, ok := strings.Cut(line, "=")
 		if !ok {
-			return nil, false, fmt.Errorf("%s:%d 缺少等号", path, lineNumber)
+			skipped = append(skipped, InvalidValue{Key: fmt.Sprintf("line %d", start), Reason: fmt.Sprintf("%s:%d 缺少等号，已跳过", path, start)})
+			continue
 		}
-		key = strings.TrimSpace(key)
+		key = strings.ToUpper(strings.TrimSpace(key))
+		raw = strings.TrimSpace(raw)
+		// 引号值跨行时合并后续行，直到出现闭合引号
+		if quote := firstByte(raw); (quote == '"' || quote == '\'') && !quotedValueClosed(raw) {
+			var builder strings.Builder
+			builder.WriteString(raw)
+			for !quotedValueClosed(builder.String()) {
+				more, ok := next()
+				if !ok {
+					break
+				}
+				// 未闭合的引号遇到下一个配置键时停止合并，避免吞掉其余配置
+				if looksLikeConfigLine(more) {
+					pushed, hasPushed = more, true
+					break
+				}
+				builder.WriteString("\n")
+				builder.WriteString(strings.TrimRight(more, " \t\r"))
+			}
+			raw = builder.String()
+			if quote == '"' && quotedValueClosed(raw) {
+				// 双引号值中的真实换行改写为转义，交给 strconv.Unquote 解析
+				raw = `"` + strings.ReplaceAll(raw[1:len(raw)-1], "\n", `\n`) + `"`
+			}
+		}
 		if !slices.Contains(configKeys[:], key) {
 			continue
 		}
-		value, err := parseEnvValue(strings.TrimSpace(raw))
+		value, err := parseEnvValue(raw)
 		if err != nil {
-			return nil, false, fmt.Errorf("%s:%d: %w", path, lineNumber, err)
+			skipped = append(skipped, invalidValue(key, raw, fmt.Errorf("%s:%d 的值无法解析，已改用默认值: %w", path, start, err)))
+			continue
 		}
 		values[key] = value
 	}
 	if err := scanner.Err(); err != nil {
-		return nil, false, fmt.Errorf("读取配置文件: %w", err)
+		return nil, false, nil, fmt.Errorf("读取配置文件: %w", err)
 	}
-	return values, commented, nil
+	return values, commented, skipped, nil
+}
+
+// looksLikeConfigLine 判断一行是否以已知配置键与等号开头
+func looksLikeConfigLine(line string) bool {
+	line = strings.TrimPrefix(strings.TrimSpace(line), "export ")
+	key, _, ok := strings.Cut(line, "=")
+	return ok && slices.Contains(configKeys[:], strings.ToUpper(strings.TrimSpace(key)))
+}
+
+// firstByte 返回 value 的首字节，空串时为 0
+func firstByte(value string) byte {
+	if value == "" {
+		return 0
+	}
+	return value[0]
+}
+
+// quotedValueClosed 判断以引号开头的值是否已由同种引号闭合，双引号值跳过转义的引号
+func quotedValueClosed(value string) bool {
+	if len(value) < 2 {
+		return false
+	}
+	quote := value[0]
+	for index := 1; index < len(value); index++ {
+		switch {
+		case quote == '"' && value[index] == '\\':
+			index++
+		case value[index] == quote:
+			return true
+		}
+	}
+	return false
+}
+
+// trailingComment 去掉闭合引号之后的行内注释，返回引号值本身
+func trailingComment(value string) string {
+	quote := value[0]
+	for index := 1; index < len(value); index++ {
+		switch {
+		case quote == '"' && value[index] == '\\':
+			index++
+		case value[index] == quote:
+			rest := strings.TrimSpace(value[index+1:])
+			if rest == "" || strings.HasPrefix(rest, "#") {
+				return value[:index+1]
+			}
+			return value
+		}
+	}
+	return value
 }
 
 func parseEnvValue(value string) (string, error) {
 	if value == "" {
 		return "", nil
+	}
+	if value[0] == '\'' || value[0] == '"' {
+		value = trailingComment(value)
 	}
 	if value[0] == '\'' {
 		if len(value) < 2 || value[len(value)-1] != '\'' {

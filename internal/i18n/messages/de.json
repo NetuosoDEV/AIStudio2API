@@ -1543,5 +1543,8 @@
   "读取账户历史使用记录失败": "Lesen des Kontonutzungsverlaufs fehlgeschlagen",
   "模型 %s 需要 %s，本次请求可用的账户 %s 都不具备": "Modell {0} erfordert {1}, die für diese Anfrage verfügbaren Konten ({2}) verfügen nicht darüber",
   "模型 %s 需要以下任一权益，本次请求可用的账户 %s 都不具备：%s": "Modell {0} erfordert eine dieser Berechtigungen, die für diese Anfrage verfügbaren Konten ({1}) verfügen nicht darüber: {2}",
-  "Interaction 模型的 contents[%d] 不接受服务端工具步骤 %s": "Interaction-Modell contents[{0}] akzeptiert keinen serverseitigen Tool-Schritt {1}"
+  "Interaction 模型的 contents[%d] 不接受服务端工具步骤 %s": "Interaction-Modell contents[{0}] akzeptiert keinen serverseitigen Tool-Schritt {1}",
+  "SYSTEM_PROMPT_MODE 必须是 prepend、append 或 replace": "SYSTEM_PROMPT_MODE muss prepend, append oder replace sein",
+  "%s:%d 缺少等号，已跳过": "{0}:{1} hat kein Gleichheitszeichen und wurde übersprungen",
+  "%s:%d 的值无法解析，已改用默认值": "Der Wert in {0}:{1} konnte nicht gelesen werden; der Standardwert wird verwendet"
 }

@@ -368,6 +368,9 @@ type RuntimeConfig struct {
 	ReplyTool                 bool                 `json:"reply_tool"`
 	UserMessageRewrite        string               `json:"user_message_rewrite"`
 	ThinkingGuard             bool                 `json:"thinking_guard"`
+	SystemPrompt              string               `json:"system_prompt"`
+	SystemPromptMode          string               `json:"system_prompt_mode"`
+	SystemPromptModels        string               `json:"system_prompt_models"`
 	LogFile                   bool                 `json:"log_file"`
 	LogMaxTotalMB             int                  `json:"log_max_total_mb"`
 	AuthStates                string               `json:"auth_states"`

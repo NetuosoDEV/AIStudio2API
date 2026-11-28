@@ -433,6 +433,7 @@ type requestSettings struct {
 	replyTool          bool
 	userMessageRewrite string
 	thinkingGuard      bool
+	ownerPrompt        aistudio.OwnerSystemPrompt
 }
 
 // requestSettingsOf 返回 cfg 中只决定新请求行为的设置
@@ -446,6 +447,9 @@ func requestSettingsOf(cfg config.Config) *requestSettings {
 		replyTool:          cfg.ReplyTool,
 		userMessageRewrite: cfg.UserMessageRewrite,
 		thinkingGuard:      cfg.ThinkingGuard,
+		ownerPrompt: aistudio.OwnerSystemPrompt{
+			Text: cfg.SystemPrompt, Mode: cfg.SystemPromptMode, Models: config.ModelList(cfg.SystemPromptModels),
+		},
 	}
 }
 
@@ -504,6 +508,9 @@ func (manager *runtimeManager) Generate(ctx context.Context, request aistudio.Ge
 			request.UserMessageRewrite = settings.userMessageRewrite
 		}
 		request.ThinkingGuard = request.ThinkingGuard || settings.thinkingGuard
+		if !request.OwnerSystemPrompt.Enabled() {
+			request.OwnerSystemPrompt = settings.ownerPrompt
+		}
 	}
 	current, done := manager.generation()
 	defer done()
@@ -603,6 +610,9 @@ func (manager *runtimeManager) DeleteFile(ctx context.Context, id string) error 
 
 // OpenBidi 由当前生成服务创建实时会话
 func (manager *runtimeManager) OpenBidi(ctx context.Context, request aistudio.BidiRequest) (*aistudio.BidiSession, error) {
+	if settings := manager.settings.Load(); settings != nil && !request.OwnerSystemPrompt.Enabled() {
+		request.OwnerSystemPrompt = settings.ownerPrompt
+	}
 	current, done := manager.generation()
 	defer done()
 	return current.service.(aistudio.BidiService).OpenBidi(ctx, request)
@@ -842,6 +852,9 @@ func configFromDTO(value api.RuntimeConfig) config.Config {
 		ReplyTool:              value.ReplyTool,
 		UserMessageRewrite:     value.UserMessageRewrite,
 		ThinkingGuard:          value.ThinkingGuard,
+		SystemPrompt:           value.SystemPrompt,
+		SystemPromptMode:       value.SystemPromptMode,
+		SystemPromptModels:     value.SystemPromptModels,
 		FirstEventHedge:        value.FirstEventHedge,
 		FirstEventHedgeModels:  value.FirstEventHedgeModels,
 		FirstEventTimeout:      value.FirstEventTimeout,

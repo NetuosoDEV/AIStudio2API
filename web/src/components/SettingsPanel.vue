@@ -114,6 +114,9 @@ const sections: {
     label: 'settings.section.models',
     icon: 'boxes',
     fields: [
+      'system_prompt',
+      'system_prompt_mode',
+      'system_prompt_models',
       'model_mapping',
       'model_channels',
       'model_accounts',
@@ -165,6 +168,16 @@ const waaBackendOptions: { value: ServiceConfig['waa_backend']; label: Translati
   { value: 'camoufox', label: 'settings.waaBackendCamoufox' },
   { value: 'spidermonkey', label: 'settings.waaBackendSpiderMonkey' },
 ]
+// systemPromptModeOptions 是所有者系统提示词与客户端系统指令的合并方式
+const systemPromptModeOptions: {
+  value: ServiceConfig['system_prompt_mode']
+  label: TranslationKey
+}[] = [
+  { value: 'prepend', label: 'settings.systemPromptModePrepend' },
+  { value: 'append', label: 'settings.systemPromptModeAppend' },
+  { value: 'replace', label: 'settings.systemPromptModeReplace' },
+]
+
 // userMessageRewriteOptions 是用户消息改写模式与对应的实时预览文案键
 const userMessageRewriteOptions: {
   value: ServiceConfig['user_message_rewrite']
@@ -1169,6 +1182,73 @@ async function saveConfig(): Promise<void> {
           </template>
 
           <template v-else-if="section === 'models'">
+            <SettingRow
+              :label="t('settings.systemPrompt')"
+              control-id="setting-system-prompt"
+              wide
+              :description="t('settings.systemPromptHelp')"
+              effect="immediate"
+              :changed="changedFields.has('system_prompt')"
+              :env="environmentKey('system_prompt')"
+            >
+              <textarea
+                id="setting-system-prompt"
+                v-model="form.system_prompt"
+                :class="[inputClass, 'resize-y']"
+                rows="6"
+                spellcheck="false"
+                :placeholder="t('settings.systemPromptPlaceholder')"
+              />
+            </SettingRow>
+            <SettingRow
+              :label="t('settings.systemPromptMode')"
+              group-id="setting-system-prompt-mode"
+              :description="t('settings.systemPromptModeHelp')"
+              effect="immediate"
+              :changed="changedFields.has('system_prompt_mode')"
+              :env="environmentKey('system_prompt_mode')"
+            >
+              <div
+                class="grid grid-cols-3 rounded-md border border-line bg-panel p-0.5"
+                role="radiogroup"
+                aria-labelledby="setting-system-prompt-mode-label"
+              >
+                <button
+                  v-for="option in systemPromptModeOptions"
+                  :key="option.value"
+                  type="button"
+                  role="radio"
+                  :aria-checked="form.system_prompt_mode === option.value"
+                  :disabled="!form.system_prompt?.trim()"
+                  class="rounded px-2.5 py-1.5 text-center text-xs leading-4 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                  :class="
+                    form.system_prompt_mode === option.value
+                      ? 'bg-raised font-medium text-white ring-1 ring-line-strong/70'
+                      : 'text-gray-400 hover:text-gray-200'
+                  "
+                  @click="form.system_prompt_mode = option.value"
+                >
+                  {{ t(option.label) }}
+                </button>
+              </div>
+            </SettingRow>
+            <SettingRow
+              :label="t('settings.systemPromptModels')"
+              control-id="setting-system-prompt-models"
+              :description="t('settings.systemPromptModelsHelp')"
+              effect="immediate"
+              :changed="changedFields.has('system_prompt_models')"
+              :env="environmentKey('system_prompt_models')"
+            >
+              <input
+                id="setting-system-prompt-models"
+                v-model.trim="form.system_prompt_models"
+                :class="[inputClass, 'disabled:cursor-not-allowed disabled:opacity-50']"
+                :disabled="!form.system_prompt?.trim()"
+                :placeholder="t('settings.systemPromptModelsPlaceholder')"
+                spellcheck="false"
+              />
+            </SettingRow>
             <SettingRow
               :label="t('settings.modelMapping')"
               group-id="setting-model-mapping"

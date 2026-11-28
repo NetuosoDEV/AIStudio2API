@@ -29,6 +29,21 @@ export const messages: Record<TranslationKey, string> = {
   'settings.continuationRewrite': 'Fortsetzungsanfragen umschreiben',
   'settings.continuationRewriteHelp':
     'Anfragen, die mit einer Assistant-Nachricht enden, werden bei Modellen ohne native Fortsetzung als Fortsetzungsanfrage umgeschrieben; ausgeschaltet werden sie unverändert gesendet und eine Ablehnung durch den Upstream wird zurückgegeben',
+  'settings.systemPrompt': 'System-Prompt des Betreibers',
+  'settings.systemPromptHelp':
+    'System-Prompt für alle Modelle: wird der Systemanweisung jeder Anfrage über die OpenAI-, Responses-, Anthropic-, Gemini- oder Live-API hinzugefügt; leer lässt Anfragen unverändert',
+  'settings.systemPromptPlaceholder':
+    'z. B. Du bist der Assistent dieses Dienstes. Antworte immer auf Deutsch.',
+  'settings.systemPromptMode': 'Zusammenführung',
+  'settings.systemPromptModeHelp':
+    'Wie der Betreiber-Prompt mit der Systemanweisung des Clients kombiniert wird',
+  'settings.systemPromptModePrepend': 'Davor',
+  'settings.systemPromptModeAppend': 'Danach',
+  'settings.systemPromptModeReplace': 'Ersetzen',
+  'settings.systemPromptModels': 'Gilt für Modelle',
+  'settings.systemPromptModelsHelp':
+    'Kommagetrennte Modell-IDs, * als Platzhalter (z. B. gemini-3*); leer gilt für alle Modelle',
+  'settings.systemPromptModelsPlaceholder': 'Leer = alle Modelle',
   'settings.continuationPrompt': 'Fortsetzungs-Prompt',
   'settings.continuationPromptHelp':
     'Wird beim Umschreiben zusammen mit der abschließenden Assistant-Nachricht in die Systemanweisung geschrieben; leer wird die abschließende Assistant-Nachricht als User-Nachricht gesendet',

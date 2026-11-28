@@ -29,6 +29,21 @@ export const messages: Record<TranslationKey, string> = {
   'settings.continuationRewrite': 'Réécrire les demandes de continuation',
   'settings.continuationRewriteHelp':
     'Les requêtes qui se terminent par un message assistant sont réécrites en demandes de continuation sur les modèles sans continuation native ; désactivé, elles sont envoyées telles quelles et un refus de l’amont est renvoyé',
+  'settings.systemPrompt': 'Prompt système du propriétaire',
+  'settings.systemPromptHelp':
+    'Prompt système appliqué à tous les modèles : il est ajouté à l’instruction système de chaque requête via les API OpenAI, Responses, Anthropic, Gemini ou Live ; vide, les requêtes ne sont pas modifiées',
+  'settings.systemPromptPlaceholder':
+    'ex. Tu es l’assistant de ce service. Réponds toujours en français.',
+  'settings.systemPromptMode': 'Mode de fusion',
+  'settings.systemPromptModeHelp':
+    'Comment le prompt du propriétaire est combiné avec l’instruction système du client',
+  'settings.systemPromptModePrepend': 'Avant',
+  'settings.systemPromptModeAppend': 'Après',
+  'settings.systemPromptModeReplace': 'Remplacer',
+  'settings.systemPromptModels': 'Modèles concernés',
+  'settings.systemPromptModelsHelp':
+    'ID de modèles séparés par des virgules, jokers * acceptés (ex. gemini-3*) ; vide = tous les modèles',
+  'settings.systemPromptModelsPlaceholder': 'Vide = tous les modèles',
   'settings.continuationPrompt': 'Prompt de continuation',
   'settings.continuationPromptHelp':
     'Écrit dans l’instruction système avec le dernier message assistant lors de la réécriture ; vide, le dernier message assistant est envoyé comme message utilisateur',
